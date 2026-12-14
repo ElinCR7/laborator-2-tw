@@ -1,68 +1,69 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
+import { getStatistici } from '../api/statistici.js'
 
 export default function PanouStatistici() {
-  const [destinatii, setDestinatii] = useState([]);
-  const [incarcare, setIncarcare] = useState(true);
-  const [eroare, setEroare] = useState(null);
-  const [prag, setPrag] = useState('3');
+  const [prag, setPrag] = useState('3')
+  const [tara, setTara] = useState('')
+  const [date, setDate] = useState(null)
+  const [eroare, setEroare] = useState(null)
 
   useEffect(() => {
+    let activ = true
+
     async function incarca() {
       try {
-        const response = await fetch('http://localhost:3001/destinatii');
-        if (!response.ok) {
-          throw new Error(`Serverul a răspuns cu ${response.status}`);
+        const rezultat = await getStatistici(prag, tara.trim())
+        if (activ) {
+          setDate(rezultat)
+          setEroare(null)
         }
-        const date = await response.json();
-        setDestinatii(date);
       } catch (err) {
-        setEroare(err.message);
-      } finally {
-        setIncarcare(false); // Corectura 5: Mutat în finally
+        if (activ) {
+          setEroare(err.message)
+        }
       }
     }
-    incarca();
-  }, []);
 
-  if (incarcare) {
-    return <p className="stare">Se încarcă statisticile...</p>;
-  }
-  if (eroare) {
-    return <p className="stare eroare">Statistici indisponibile: {eroare}</p>;
-  }
-
-  // Corectura 3: Folosim >= în loc de >
-  const filtrate = destinatii.filter((d) => d.zile >= Number(prag));
-  
-  // Corectura 1: Calculăm din "filtrate", nu din "destinatii"
-  const totalZile = filtrate.reduce((suma, d) => suma + d.zile, 0);
-  const medie = filtrate.length === 0 ? 0 : totalZile / filtrate.length;
+    incarca()
+    return () => {
+      activ = false
+    }
+  }, [prag, tara])
 
   return (
     <section className="panou">
       <h2>Statistici</h2>
-      <label>
-        Cel puțin{' '}
-        <input
-          type="number"
-          value={prag}
-          onChange={(e) => setPrag(e.target.value)} // Corectura 4: e.target.value
-        />{' '}
-        zile
-      </label>
-      
-      {/* Corectura 2: === 0 pentru a nu afișa cifra 0 pe ecran */}
-      {filtrate.length === 0 && (
-        <p className="gol">Nicio destinație cu cel puțin {prag} zile.</p>
-      )}
+      <div className="panou-filtre">
+        <label>
+          Cel puțin{' '}
+          <input
+            type="number"
+            min="1"
+            value={prag}
+            onChange={(e) => setPrag(e.target.value)}
+          />{' '}
+          zile
+        </label>
+        <label>
+          Țara{' '}
+          <input
+            type="text"
+            placeholder="toate"
+            value={tara}
+            onChange={(e) => setTara(e.target.value)}
+          />
+        </label>
+      </div>
 
-      {filtrate.length > 0 && (
+      {eroare && <p className="stare eroare">Statistici indisponibile: {eroare}</p>}
+
+      {!eroare && date && (
         <ul>
-          <li>Destinații: {filtrate.length}</li>
-          <li>Total zile: {totalZile}</li>
-          <li>Media: {medie.toFixed(1)} zile</li>
+          <li>Destinații: {date.destinatii}</li>
+          <li>Total zile: {date.zile}</li>
+          <li>Media: {date.medie} zile</li>
         </ul>
       )}
     </section>
-  );
+  )
 }

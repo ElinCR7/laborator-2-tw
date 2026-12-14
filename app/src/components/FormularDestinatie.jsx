@@ -14,8 +14,8 @@ export default function FormularDestinatie({ onAdd, seTrimite }) {
     if (v.oras.trim().length < 2) mesaje.oras = 'Orașul are cel puțin două caractere.';
     if (v.tara.trim() === '') mesaje.tara = 'Țara este obligatorie.';
     const nrZile = Number(v.zile);
-    if (v.zile === '' || Number.isNaN(nrZile) || nrZile < 1 || nrZile > 30) {
-      mesaje.zile = 'Numărul de zile este între 1 și 30.';
+    if (v.zile === '' || !Number.isInteger(nrZile) || nrZile < 1 || nrZile > 30) {
+      mesaje.zile = 'Numărul de zile este un întreg între 1 și 30.';
     }
     return mesaje;
   }
@@ -32,8 +32,7 @@ export default function FormularDestinatie({ onAdd, seTrimite }) {
     onAdd({
       oras: valori.oras.trim(),
       tara: valori.tara.trim(),
-      zile: valori.zile,
-      vizitat: false
+      zile: Number(valori.zile)
     });
 
     setValori({ oras: '', tara: '', zile: '' });

@@ -9,10 +9,11 @@ export default function DestinatieCard({ destinatie, onToggle, onDelete }) {
       <button type="button" onClick={() => onToggle(id)}>
         {vizitat ? 'Vizitat' : 'Marchează vizitat'}
       </button>
-      {/* Buton ștergere - cerință suplimentară */}
-      <button type="button" onClick={() => onDelete(id)} style={{ background: '#ef4444', marginTop: '0.4rem' }}>
-        Șterge
-      </button>
+      {onDelete && (
+        <button type="button" onClick={() => onDelete(id)} style={{ background: '#ef4444', marginTop: '0.4rem' }}>
+          Șterge
+        </button>
+      )}
     </article>
   );
 }
